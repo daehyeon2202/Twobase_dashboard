@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>광고비 · 매출 집계 대시보드</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Local Business Console</p>
+          <h1>광고비와 주간 목표 매출을 더 직관적으로 관리하세요.</h1>
+          <p class="hero-text">
+            네이버 S.A, 네이버 D.A, ESM Plus, 11번가 광고, 쿠팡 광고비를 날짜별로 기록하고
+            주간 매출 목표 달성률까지 로컬에서 안전하게 추적할 수 있습니다.
+          </p>
+        </div>
+        <div class="hero-highlight">
+          <div class="highlight-card">
+            <span>저장 방식</span>
+            <strong>브라우저 로컬 저장</strong>
+          </div>
+          <div class="highlight-card">
+            <span>CSV 추출</span>
+            <strong>원하는 기간 선택</strong>
+          </div>
+          <div class="highlight-card">
+            <span>주간 기준</span>
+            <strong>월요일 ~ 일요일</strong>
+          </div>
+        </div>
+      </header>
+
+      <nav class="tab-nav" aria-label="대시보드 메뉴">
+        <button class="tab-button active" data-tab-target="ad-dashboard">광고비 집계</button>
+        <button class="tab-button" data-tab-target="sales-dashboard">주간 목표 매출</button>
+      </nav>
+
+      <main>
+        <section id="ad-dashboard" class="tab-panel active">
+          <div class="panel-grid">
+            <section class="card form-card">
+              <div class="card-head">
+                <div>
+                  <p class="section-kicker">Ad Spend Input</p>
+                  <h2>일별 광고비 입력</h2>
+                </div>
+                <p class="muted">1원 단위까지 자유롭게 입력할 수 있고, 같은 날짜는 저장 시 자동으로 수정됩니다.</p>
+              </div>
+
+              <form id="ad-form" class="data-form">
+                <div class="field-grid two-col">
+                  <label>
+                    <span>날짜</span>
+                    <input type="date" id="ad-date" required />
+                  </label>
+                  <label>
+                    <span>메모</span>
+                    <input type="text" id="ad-note" maxlength="60" placeholder="선택 입력" />
+                  </label>
+                </div>
+
+                <div class="input-guide">
+                  <div>
+                    <strong>입력 순서</strong>
+                    <p>날짜를 고르고 각 플랫폼 금액을 입력한 뒤 저장하면 됩니다.</p>
+                  </div>
+                  <div class="guide-total-box">
+                    <span>입력 중 합계</span>
+                    <strong id="ad-live-total">₩0</strong>
+                  </div>
+                </div>
+
+                <div class="field-grid ad-fields">
+                  <label>
+                    <span>네이버 S.A</span>
+                    <input type="number" id="naver-sa" min="0" step="0.01" value="0" required />
+                  </label>
+                  <label>
+                    <span>네이버 D.A</span>
+                    <input type="number" id="naver-da" min="0" step="0.01" value="0" required />
+                  </label>
+                  <label>
+                    <span>ESM Plus</span>
+                    <input type="number" id="esmplus" min="0" step="0.01" value="0" required />
+                  </label>
+                  <label>
+                    <span>11번가 AD</span>
+                    <input type="number" id="elevenst" min="0" step="0.01" value="0" required />
+                  </label>
+                  <label>
+                    <span>쿠팡 AD</span>
+                    <input type="number" id="coupang" min="0" step="0.01" value="0" required />
+                  </label>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="primary-btn">광고비 저장</button>
+                  <button type="button" id="ad-form-reset" class="ghost-btn">초기화</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="card summary-card">
+              <div class="card-head">
+                <div>
+                  <p class="section-kicker">Weekly Snapshot</p>
+                  <h2>광고비 요약</h2>
+                </div>
+              </div>
+
+              <div class="stats-grid">
+                <article class="stat-box">
+                  <span>이번 주 총 광고비</span>
+                  <strong id="current-week-total">₩0</strong>
+                  <p>월요일부터 오늘이 포함된 주간 기준</p>
+                </article>
+                <article class="stat-box">
+                  <span>지난 주 총 광고비</span>
+                  <strong id="previous-week-total">₩0</strong>
+                  <p>직전 주와 비교 확인</p>
+                </article>
+                <article class="stat-box">
+                  <span>조회 날짜 광고비</span>
+                  <strong id="selected-day-total">₩0</strong>
+                  <p>아래 날짜 선택값 기준</p>
+                </article>
+              </div>
+
+              <div class="field-grid two-col compact-grid">
+                <label>
+                  <span>조회 날짜</span>
+                  <input type="date" id="ad-summary-date" />
+                </label>
+                <label>
+                  <span>선택 날짜 플랫폼 합계</span>
+                  <input type="text" id="ad-summary-platforms" readonly value="기록 없음" />
+                </label>
+              </div>
+            </section>
+          </div>
+
+          <section class="card">
+            <div class="card-head export-head">
+              <div>
+                <p class="section-kicker">History & Export</p>
+                <h2>기록 조회 및 CSV 추출</h2>
+              </div>
+              <div class="filter-row">
+                <label>
+                  <span>시작일</span>
+                  <input type="date" id="ad-filter-start" />
+                </label>
+                <label>
+                  <span>종료일</span>
+                  <input type="date" id="ad-filter-end" />
+                </label>
+                <button id="ad-export" class="primary-btn small-btn" type="button">CSV 내보내기</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>날짜</th>
+                    <th>네이버 S.A</th>
+                    <th>네이버 D.A</th>
+                    <th>ESM Plus</th>
+                    <th>11번가 AD</th>
+                    <th>쿠팡 AD</th>
+                    <th>합계</th>
+                    <th>메모</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="ad-table-body">
+                  <tr>
+                    <td colspan="9" class="empty-cell">아직 저장된 광고비 데이터가 없습니다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="sales-dashboard" class="tab-panel">
+          <div class="panel-grid">
+            <section class="card form-card">
+              <div class="card-head">
+                <div>
+                  <p class="section-kicker">Weekly Sales Goal</p>
+                  <h2>목표와 일별 매출 입력</h2>
+                </div>
+                <p class="muted">목표 금액과 하루 매출을 따로 관리해 흐름이 더 단순합니다.</p>
+              </div>
+
+              <div class="stacked-sections">
+                <section class="soft-panel">
+                  <div class="soft-panel-head">
+                    <div>
+                      <strong>1. 주간 목표 설정</strong>
+                      <p>이번 주에 달성하고 싶은 매출 목표를 입력하세요.</p>
+                    </div>
+                  </div>
+                  <form id="sales-target-form" class="inline-form">
+                    <label>
+                      <span>주간 목표 매출액</span>
+                      <input type="number" id="weekly-target" min="0" step="0.01" value="0" required />
+                    </label>
+                    <button type="submit" class="primary-btn">목표 저장</button>
+                  </form>
+                </section>
+
+                <section class="soft-panel">
+                  <div class="soft-panel-head">
+                    <div>
+                      <strong>2. 하루 매출 기록</strong>
+                      <p>일자별 매출을 넣으면 주간 합계와 달성률이 자동 계산됩니다.</p>
+                    </div>
+                    <div class="guide-total-box sales-box">
+                      <span>입력 중 매출</span>
+                      <strong id="sales-live-total">₩0</strong>
+                    </div>
+                  </div>
+                  <form id="sales-form" class="data-form">
+                    <div class="field-grid two-col">
+                      <label>
+                        <span>매출 날짜</span>
+                        <input type="date" id="sales-date" required />
+                      </label>
+                      <label>
+                        <span>메모</span>
+                        <input type="text" id="sales-note" maxlength="60" placeholder="선택 입력" />
+                      </label>
+                    </div>
+                    <div class="field-grid two-col">
+                      <label>
+                        <span>하루 매출</span>
+                        <input type="number" id="sales-amount" min="0" step="0.01" value="0" required />
+                      </label>
+                      <label>
+                        <span>조회 주 기준 날짜</span>
+                        <input type="date" id="sales-week-date" />
+                      </label>
+                    </div>
+                    <div class="form-actions">
+                      <button type="submit" class="primary-btn">매출 저장</button>
+                      <button type="button" id="sales-form-reset" class="ghost-btn">초기화</button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+            </section>
+
+            <section class="card summary-card">
+              <div class="card-head">
+                <div>
+                  <p class="section-kicker">Performance</p>
+                  <h2>주간 매출 목표 달성률</h2>
+                </div>
+              </div>
+
+              <div class="stats-grid">
+                <article class="stat-box">
+                  <span>설정된 주간 목표</span>
+                  <strong id="target-total">₩0</strong>
+                  <p>현재 저장된 기준 목표 금액</p>
+                </article>
+                <article class="stat-box">
+                  <span>선택 주 총 매출</span>
+                  <strong id="sales-week-total">₩0</strong>
+                  <p>조회 주 기준 합산 결과</p>
+                </article>
+                <article class="stat-box">
+                  <span>목표 달성률</span>
+                  <strong id="achievement-rate">0%</strong>
+                  <p>총 매출 ÷ 목표 매출</p>
+                </article>
+              </div>
+
+              <div class="progress-card">
+                <div class="progress-labels">
+                  <span>이번 주 진행률</span>
+                  <span id="progress-caption">목표를 설정해 주세요</span>
+                </div>
+                <div class="progress-track">
+                  <div id="progress-fill" class="progress-fill"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="card">
+            <div class="card-head export-head">
+              <div>
+                <p class="section-kicker">Sales History</p>
+                <h2>일별 매출 기록</h2>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>날짜</th>
+                    <th>매출</th>
+                    <th>해당 주</th>
+                    <th>메모</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="sales-table-body">
+                  <tr>
+                    <td colspan="5" class="empty-cell">아직 저장된 매출 데이터가 없습니다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <template id="toast-template">
+      <div class="toast"></div>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
